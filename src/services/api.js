@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Base API URL - Update this when you have your .NET Core API running
-const API_BASE_URL = 'http://localhost:5000/api';
+// Base API URL - Update this to match your .NET Core API
+const API_BASE_URL = 'http://localhost:5103/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -39,6 +39,33 @@ export const authAPI = {
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+  },
+};
+
+// Teachers API calls
+export const teacherAPI = {
+  getAll: async () => {
+    const response = await api.get('/teachers');
+    return response.data;
+  },
+  
+  getById: async (id) => {
+    const response = await api.get(`/teachers/${id}`);
+    return response.data;
+  },
+  
+  create: async (teacherData) => {
+    const response = await api.post('/teachers', teacherData);
+    return response.data;
+  },
+  
+  update: async (id, teacherData) => {
+    const response = await api.put(`/teachers/${id}`, teacherData);
+    return response.data;
+  },
+  
+  delete: async (id) => {
+    await api.delete(`/teachers/${id}`);
   },
 };
 

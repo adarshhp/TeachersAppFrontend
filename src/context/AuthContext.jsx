@@ -19,30 +19,60 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const data = await authAPI.login({ email, password });
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-      setUser(data.user);
-      return { success: true };
+      const response = await authAPI.login({ email, password });
+      
+      // Check if login was successful (userId > 0 means success)
+      if (response.userId && response.userId > 0) {
+        const userData = {
+          userId: response.userId,
+          name: response.name,
+          email: response.email
+        };
+        
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('user', JSON.stringify(userData));
+        setUser(userData);
+        return { success: true };
+      } else {
+        return { 
+          success: false, 
+          error: response.message || 'Login failed'
+        };
+      }
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data?.message || 'Login failed' 
+        error: error.response?.data?.message || error.response?.data?.title || 'Login failed. Please check your credentials.'
       };
     }
   };
 
   const register = async (name, email, password) => {
     try {
-      const data = await authAPI.register({ name, email, password });
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-      setUser(data.user);
-      return { success: true };
+      const response = await authAPI.register({ name, email, password });
+      
+      // Check if registration was successful (userId > 0 means success)
+      if (response.userId && response.userId > 0) {
+        const userData = {
+          userId: response.userId,
+          name: response.name,
+          email: response.email
+        };
+        
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('user', JSON.stringify(userData));
+        setUser(userData);
+        return { success: true };
+      } else {
+        return { 
+          success: false, 
+          error: response.message || 'Registration failed'
+        };
+      }
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data?.message || 'Registration failed' 
+        error: error.response?.data?.message || error.response?.data?.title || 'Registration failed. Please try again.'
       };
     }
   };
